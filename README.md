@@ -58,25 +58,6 @@ A `~/.gitconfig` helyi fájl marad (név, e-mail, gépspecifikus beállítások)
 - Dock: késleltetés nélküli auto-hide, nincsenek „legutóbbi” appok, a Spaces sorrendje nem változik magától.
 - Képernyőfotók: a `~/Pictures/Screenshots` mappába, PNG-ben, ablakárnyék nélkül.
 
-## Letöltések: magától rendeződik
-
-A `bin/sort-downloads` 10 percenként szétpakolja a `~/Downloads` mappát típus és hónap szerint. A Hazelt váltja ki, ingyen, 80 sor zsh-ban.
-
-```
-~/Downloads/
-├── Képek/2026-11/
-├── Dokumentumok/2026-11/
-├── Táblázatok/  Prezentációk/  Archívumok/  Kód/  Mobil/  Videók/  Hang/
-├── Telepítők/   Torrentek/      ← 7 nap után a Kukába kerülnek
-├── Mappák/      kicsomagolt vagy letöltött mappák, egészben
-└── Egyéb/
-```
-
-- A 10 percnél frissebb fájlokhoz nem nyúl, így a böngészőből még meg tudod nyitni, amit épp letöltöttél. A félig letöltött fájlokat (`.crdownload`, `.download`, `.part`) kihagyja.
-- Nem ír felül semmit: névütközésnél „(2)” utótagot kap a fájl. Véglegesen nem töröl, a telepítők és a torrentek is csak a Kukába kerülnek.
-- Kézzel is futtatható: `sort-downloads --dry-run` megmutatja, mit mozgatna.
-- A LaunchAgent egy kis „Downloads Sorter” appot indít, ami futtatja a scriptet. Erre azért van szükség, mert a macOS háttérben futó shell scriptnek nem ad hozzáférést a Letöltésekhez, egy appnak viszont egyszeri engedéllyel igen. Napló: `~/Library/Logs/sort-downloads.log`.
-
 ## Rend a home mappában
 
 - **Kód:** csak a `~/Developer` alatt.

@@ -61,29 +61,6 @@ if [ "$MODE" != "--links" ] && command -v atuin >/dev/null && [ ! -f "$HOME/.loc
   atuin import auto && mkdir -p "$HOME/.local/share/atuin" && touch "$HOME/.local/share/atuin/.imported"
 fi
 
-say "Downloads auto-sort (every 10 minutes)"
-# Wrapped in a tiny app: macOS privacy rules block launchd shell scripts from ~/Downloads, but
-# let an app ask once. Rebuilt only when its source changes, since a rebuild resets that permission.
-APP_DIR="$HOME/Library/Application Support/hu.futozs.sort-downloads"
-APP="$APP_DIR/Downloads Sorter.app"
-SRC="$(sed -e "s#__SCRIPT__#$REPO/bin/sort-downloads#" -e "s#__LOG__#$HOME/Library/Logs/sort-downloads.log#" \
-  "$REPO/launchd/DownloadsSorter.applescript")"
-mkdir -p "$APP_DIR" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-if [ ! -d "$APP" ] || [ "$SRC" != "$(cat "$APP_DIR/source.applescript" 2>/dev/null)" ]; then
-  rm -rf "$APP"
-  printf '%s\n' "$SRC" > "$APP_DIR/source.applescript"
-  osacompile -o "$APP" "$APP_DIR/source.applescript"
-  plutil -replace CFBundleIdentifier -string hu.futozs.sort-downloads "$APP/Contents/Info.plist"
-  plutil -replace LSUIElement -bool true "$APP/Contents/Info.plist"
-  codesign --force --sign - "$APP" 2>/dev/null
-  echo "   built $APP (macOS will ask once for Downloads access)"
-fi
-AGENT="$HOME/Library/LaunchAgents/hu.futozs.sort-downloads.plist"
-sed -e "s#__APP__#$APP#" "$REPO/launchd/hu.futozs.sort-downloads.plist" > "$AGENT"
-launchctl bootout "gui/$(id -u)" "$AGENT" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$AGENT"
-echo "   $AGENT"
-
 if [ "$MODE" = "--all" ]; then
   for repo in claude-setup vscode-setup; do
     dir="$HOME/Developer/personal/$repo"
